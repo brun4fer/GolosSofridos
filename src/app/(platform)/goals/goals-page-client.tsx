@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { GoalWizard } from "./goal-wizard";
@@ -8,7 +9,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Select } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Trash2 } from "lucide-react";
+import { ArrowDownUp, Trash2 } from "lucide-react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 type Team = { id: number; name: string; championshipId?: number | null };
@@ -20,6 +21,9 @@ type GoalEvent = {
   scorerId: number;
   scorerName?: string | null;
   opponentName?: string | null;
+  matchDate?: string | null;
+  matchday?: number | null;
+  teamVenue?: "home" | "away" | null;
   goalCoordinates?: { x: number; y: number } | null;
 };
 
@@ -33,10 +37,16 @@ const fetcher = async <T,>(url: string): Promise<T> => {
 
 export function GoalsPageClient() {
   const queryClient = useQueryClient();
-  const [seasonId, setSeasonId] = useState("");
-  const [championshipId, setChampionshipId] = useState("");
-  const [teamId, setTeamId] = useState<number | undefined>(undefined);
-  const [currentPage, setCurrentPage] = useState(0);
+  const pathname = usePathname();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [seasonId, setSeasonId] = useState(() => searchParams.get("season") ?? "");
+  const [championshipId, setChampionshipId] = useState(() => searchParams.get("competition") ?? "");
+  const [teamId, setTeamId] = useState<number | undefined>(() => Number(searchParams.get("team")) || undefined);
+  const [currentPage, setCurrentPage] = useState(() => Math.max(0, Number(searchParams.get("historyPage")) || 0));
+  const [historySort, setHistorySort] = useState<"newest" | "oldest">(
+    () => (searchParams.get("historySort") === "oldest" ? "oldest" : "newest")
+  );
   const [pendingDeleteGoalId, setPendingDeleteGoalId] = useState<number | null>(null);
   const [deleteFeedback, setDeleteFeedback] = useState<string | null>(null);
 
@@ -70,9 +80,35 @@ export function GoalsPageClient() {
     queryFn: () => fetcher<GoalEvent[]>(`/api/goals?teamId=${teamId}`)
   });
 
-  const goals = goalsQuery.data ?? [];
-  const totalPages = Math.ceil(goals.length / PAGE_SIZE);
-  const paginatedGoals = goals.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
+  const goals = useMemo(() => goalsQuery.data ?? [], [goalsQuery.data]);
+  const sortedGoals = useMemo(
+    () =>
+      [...goals].sort((a, b) => {
+        const aTime = a.matchDate ? Date.parse(a.matchDate) : 0;
+        const bTime = b.matchDate ? Date.parse(b.matchDate) : 0;
+        const comparison = aTime - bTime || a.id - b.id;
+        return historySort === "newest" ? -comparison : comparison;
+      }),
+    [goals, historySort]
+  );
+  const totalPages = Math.ceil(sortedGoals.length / PAGE_SIZE);
+  const paginatedGoals = sortedGoals.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
+  const returnTo = useMemo(() => {
+    const params = new URLSearchParams();
+    if (seasonId) params.set("season", seasonId);
+    if (championshipId) params.set("competition", championshipId);
+    if (teamId) params.set("team", String(teamId));
+    if (currentPage) params.set("historyPage", String(currentPage));
+    if (historySort !== "newest") params.set("historySort", historySort);
+    const query = params.toString();
+    return query ? `${pathname}?${query}` : pathname;
+  }, [championshipId, currentPage, historySort, pathname, seasonId, teamId]);
+
+  useEffect(() => {
+    const current = searchParams.toString();
+    const query = returnTo.includes("?") ? returnTo.slice(returnTo.indexOf("?") + 1) : "";
+    if (current !== query) router.replace(returnTo, { scroll: false });
+  }, [returnTo, router, searchParams]);
 
   const deleteGoalMutation = useMutation({
     mutationFn: async (goalId: number) => {
@@ -92,8 +128,8 @@ export function GoalsPageClient() {
   });
 
   useEffect(() => {
-    setCurrentPage(0);
-  }, [seasonId, championshipId, teamId, goals.length]);
+    if (currentPage >= totalPages && totalPages > 0) setCurrentPage(totalPages - 1);
+  }, [currentPage, totalPages]);
 
   return (
     <div className="space-y-6">
@@ -105,7 +141,25 @@ export function GoalsPageClient() {
       <GoalWizard />
 
       <Card>
-        <CardHeader title="Histórico de Golos Sofridos" description="5 registos por página" />
+        <CardHeader
+          title="Histórico de Golos Sofridos"
+          description="5 registos por página"
+          action={
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="border border-border/60"
+              onClick={() => {
+                setHistorySort((value) => (value === "newest" ? "oldest" : "newest"));
+                setCurrentPage(0);
+              }}
+            >
+              <ArrowDownUp className="mr-1 h-4 w-4" />
+              {historySort === "newest" ? "Mais recentes" : "Mais antigos"}
+            </Button>
+          }
+        />
         <CardContent className="space-y-3">
           {deleteFeedback && (
             <div className="rounded-md border border-border/60 bg-card/60 px-3 py-2 text-xs text-muted-foreground">
@@ -119,6 +173,7 @@ export function GoalsPageClient() {
                 setSeasonId(e.target.value);
                 setChampionshipId("");
                 setTeamId(undefined);
+                setCurrentPage(0);
               }}
             >
               <option value="">Selecionar época</option>
@@ -134,6 +189,7 @@ export function GoalsPageClient() {
               onChange={(e) => {
                 setChampionshipId(e.target.value);
                 setTeamId(undefined);
+                setCurrentPage(0);
               }}
               disabled={!seasonId}
             >
@@ -145,7 +201,14 @@ export function GoalsPageClient() {
               ))}
             </Select>
 
-            <Select value={teamId?.toString() ?? ""} onChange={(e) => setTeamId(Number(e.target.value) || undefined)} disabled={!championshipId}>
+            <Select
+              value={teamId?.toString() ?? ""}
+              onChange={(e) => {
+                setTeamId(Number(e.target.value) || undefined);
+                setCurrentPage(0);
+              }}
+              disabled={!championshipId}
+            >
               <option value="">Selecionar equipa</option>
               {filteredTeams.map((team) => (
                 <option key={team.id} value={team.id} className="text-black">
@@ -175,7 +238,7 @@ export function GoalsPageClient() {
                   )}
                 </div>
                 <Button variant="ghost" size="sm">
-                  <Link href={`/stats/goal/${goal.id}`}>Ver</Link>
+                  <Link href={`/stats/goal/${goal.id}?returnTo=${encodeURIComponent(returnTo)}`}>Ver</Link>
                 </Button>
                 <Button
                   variant="ghost"

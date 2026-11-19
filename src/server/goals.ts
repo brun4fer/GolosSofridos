@@ -256,6 +256,11 @@ async function normalizeGoalPayload(payload: RawGoalPayload) {
     minuteValue === undefined || minuteValue === null
       ? minuteValue
       : Number(String(minuteValue).replace(/[^\d.-]/g, ""));
+  const matchdayValue = payload?.matchday;
+  const matchday =
+    matchdayValue === undefined || matchdayValue === null || matchdayValue === ""
+      ? null
+      : Number(String(matchdayValue).replace(/[^\d.-]/g, ""));
 
   const goalCoordinates =
     payload?.goalCoordinates && typeof payload.goalCoordinates === "object"
@@ -338,6 +343,7 @@ async function normalizeGoalPayload(payload: RawGoalPayload) {
   return {
     ...payload,
     minute,
+    matchday: Number.isNaN(matchday) ? null : matchday,
     subMomentId: Number.isNaN(subMomentId) ? undefined : subMomentId,
     actionIds,
     subMomentSequence,
@@ -371,17 +377,23 @@ function isDefensiveOrganizationMomentName(value: string) {
 export async function getGoalsByTeam(teamId: number) {
   await requireOwnedTeam(teamId);
 
-  const [supportsAssistDrawing, supportsTransitionDrawing, supportsAttackingSpace, supportsGoalSubMomentActions] = await Promise.all([
+  const [supportsAssistDrawing, supportsTransitionDrawing, supportsAttackingSpace, supportsGoalSubMomentActions, supportsMatchday, supportsMatchDate, supportsTeamVenue] = await Promise.all([
     hasGoalsColumn("assist_drawing"),
     hasGoalsColumn("transition_drawing"),
     hasGoalsColumn("attacking_space_id"),
-    hasGoalSubMomentActionsTable()
+    hasGoalSubMomentActionsTable(),
+    hasGoalsColumn("matchday"),
+    hasGoalsColumn("match_date"),
+    hasGoalsColumn("team_venue")
   ]);
   const rows = await db
     .select({
       id: goals.id,
       opponentTeamId: goals.opponentTeamId,
       teamId: goals.teamId,
+      matchday: supportsMatchday ? goals.matchday : sql<null>`null`,
+      matchDate: supportsMatchDate ? goals.matchDate : sql<null>`null`,
+      teamVenue: supportsTeamVenue ? goals.teamVenue : sql<null>`null`,
       scorerId: goals.scorerId,
       assistId: goals.assistId,
       minute: goals.minute,
@@ -540,11 +552,14 @@ export async function getGoalById(goalId: number) {
     throw error;
   }
 
-  const [supportsAssistDrawing, supportsTransitionDrawing, supportsAttackingSpace, supportsGoalSubMomentActions] = await Promise.all([
+  const [supportsAssistDrawing, supportsTransitionDrawing, supportsAttackingSpace, supportsGoalSubMomentActions, supportsMatchday, supportsMatchDate, supportsTeamVenue] = await Promise.all([
     hasGoalsColumn("assist_drawing"),
     hasGoalsColumn("transition_drawing"),
     hasGoalsColumn("attacking_space_id"),
-    hasGoalSubMomentActionsTable()
+    hasGoalSubMomentActionsTable(),
+    hasGoalsColumn("matchday"),
+    hasGoalsColumn("match_date"),
+    hasGoalsColumn("team_venue")
   ]);
   const assistPlayer = alias(players, "assist_player");
   const cornerTaker = alias(players, "corner_taker");
@@ -560,6 +575,9 @@ export async function getGoalById(goalId: number) {
       id: goals.id,
       opponentTeamId: goals.opponentTeamId,
       teamId: goals.teamId,
+      matchday: supportsMatchday ? goals.matchday : sql<null>`null`,
+      matchDate: supportsMatchDate ? goals.matchDate : sql<null>`null`,
+      teamVenue: supportsTeamVenue ? goals.teamVenue : sql<null>`null`,
       scorerId: goals.scorerId,
       assistId: goals.assistId,
       minute: goals.minute,
@@ -735,14 +753,20 @@ async function upsertGoal(
     supportsAssistDrawing,
     supportsTransitionDrawing,
     supportsAttackingSpace,
-    supportsGoalSubMomentActions
+    supportsGoalSubMomentActions,
+    supportsMatchday,
+    supportsMatchDate,
+    supportsTeamVenue
   ] = await Promise.all([
     hasGoalsColumn("reference_player_id"),
     hasGoalsColumn("throw_in_taker_id"),
     hasGoalsColumn("assist_drawing"),
     hasGoalsColumn("transition_drawing"),
     hasGoalsColumn("attacking_space_id"),
-    hasGoalSubMomentActionsTable()
+    hasGoalSubMomentActionsTable(),
+    hasGoalsColumn("matchday"),
+    hasGoalsColumn("match_date"),
+    hasGoalsColumn("team_venue")
   ]);
 
   if (mode === "update") await requireOwnedGoal(existingGoalId as number);
@@ -960,6 +984,9 @@ async function upsertGoal(
       previousMomentDescription
     };
     if (supportsThrowInTaker) goalValues.throwInTakerId = throwInTakerId;
+    if (supportsMatchday) goalValues.matchday = parsed.matchday ?? null;
+    if (supportsMatchDate) goalValues.matchDate = parsed.matchDate ?? null;
+    if (supportsTeamVenue) goalValues.teamVenue = parsed.teamVenue ?? null;
     if (supportsReferencePlayer) goalValues.referencePlayerId = referencePlayerId;
     if (supportsAssistDrawing) goalValues.assistDrawing = parsed.assistDrawing ?? null;
     if (supportsTransitionDrawing) goalValues.transitionDrawing = isDefensiveTransitionMoment ? parsed.transitionDrawing ?? null : null;

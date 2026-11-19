@@ -1023,6 +1023,9 @@ type ExistingGoal = {
   id: number;
   opponentTeamId: number | null;
   teamId: number;
+  matchday?: number | null;
+  matchDate?: string | null;
+  teamVenue?: "home" | "away" | null;
   scorerId: number;
   assistId: number | null;
   minute: number;
@@ -1083,6 +1086,9 @@ export function GoalWizard({ existingGoal, onSaved }: { existingGoal?: ExistingG
 const [championshipId, setChampionshipId] = useState<number | undefined>();
 const [teamId, setTeamId] = useState<number | undefined>();
 const [opponentTeamId, setOpponentTeamId] = useState<number | undefined>();
+const [matchday, setMatchday] = useState("");
+const [matchDate, setMatchDate] = useState("");
+const [teamVenue, setTeamVenue] = useState<"home" | "away" | undefined>();
 const [scorerId, setScorerId] = useState<number | undefined>();
 const [assistId, setAssistId] = useState<number | undefined>();
 const [minute, setMinute] = useState(0);
@@ -1220,7 +1226,7 @@ const dropCatalogAction = async (phaseId: number, targetId: number) => {
       ? subMomentSequencePayload[subMomentSequencePayload.length - 1]?.subMomentId ?? defensiveOrganizationSubMomentRows.at(-1)?.subMoment.id
       : resolvedSubMomentId;
 
-    if (!teamId || !opponentTeamId || involvements.length === 0 || !momentId || !effectiveSubMomentId || (!isDefensiveOrganizationMoment && effectiveActionIds.length === 0)) {
+    if (!teamId || !opponentTeamId || !matchday || !matchDate || !teamVenue || involvements.length === 0 || !momentId || !effectiveSubMomentId || (!isDefensiveOrganizationMoment && effectiveActionIds.length === 0)) {
       throw new Error("Campos obrigatórios em falta");
     }
     if (isDefensiveOrganizationMoment && !hasCompleteDefensiveOrganizationCatalogue) {
@@ -1268,6 +1274,9 @@ const dropCatalogAction = async (phaseId: number, targetId: number) => {
     const payload = {
       opponentTeamId,
       teamId,
+      matchday: Number(matchday),
+      matchDate,
+      teamVenue,
       scorerId: involvements[0]?.playerId ?? scorerId,
       assistId: null,
       minute,
@@ -1311,6 +1320,9 @@ const dropCatalogAction = async (phaseId: number, targetId: number) => {
   onSuccess: () => {
     setMessage("Golo gravado com sucesso.");
     setStep("team");
+    setMatchday("");
+    setMatchDate("");
+    setTeamVenue(undefined);
     setScorerId(undefined);
     setMinute(0);
     setAttackDirection("left_to_right");
@@ -1360,7 +1372,7 @@ const updateMutation = useMutation({
       ? subMomentSequencePayload[subMomentSequencePayload.length - 1]?.subMomentId ?? defensiveOrganizationSubMomentRows.at(-1)?.subMoment.id
       : resolvedSubMomentId;
 
-    if (!teamId || !opponentTeamId || involvements.length === 0 || !momentId || !effectiveSubMomentId || (!isDefensiveOrganizationMoment && effectiveActionIds.length === 0)) {
+    if (!teamId || !opponentTeamId || !matchday || !matchDate || !teamVenue || involvements.length === 0 || !momentId || !effectiveSubMomentId || (!isDefensiveOrganizationMoment && effectiveActionIds.length === 0)) {
       throw new Error("Campos obrigatórios em falta");
     }
     if (isDefensiveOrganizationMoment && !hasCompleteDefensiveOrganizationCatalogue) {
@@ -1407,6 +1419,9 @@ const updateMutation = useMutation({
     const payload = {
       opponentTeamId,
       teamId,
+      matchday: Number(matchday),
+      matchDate,
+      teamVenue,
       scorerId: involvements[0]?.playerId ?? scorerId,
       assistId: null,
       minute,
@@ -1840,6 +1855,9 @@ const filteredChampionships = useMemo(() => {
 
     setTeamId(existingGoal.teamId);
     setOpponentTeamId(existingGoal.opponentTeamId ?? undefined);
+    setMatchday(existingGoal.matchday?.toString() ?? "");
+    setMatchDate(existingGoal.matchDate?.slice(0, 10) ?? "");
+    setTeamVenue(existingGoal.teamVenue ?? undefined);
     const existingPlayerIds = existingGoal.involvements?.map((inv) => inv.playerId) ?? [];
     const existingInvolvements = [...new Set(existingPlayerIds.length > 0 ? existingPlayerIds : [existingGoal.scorerId])].map(
       (playerId) => ({ playerId, role: "involvement" as const })
@@ -1951,7 +1969,15 @@ const filteredChampionships = useMemo(() => {
       case "team":
 
 
-        return Boolean(teamId && opponentTeamId && opponentTeamId !== teamId);
+        return Boolean(
+          teamId &&
+            opponentTeamId &&
+            opponentTeamId !== teamId &&
+            Number.isInteger(Number(matchday)) &&
+            Number(matchday) > 0 &&
+            matchDate &&
+            teamVenue
+        );
 
 
       case "scorer":
@@ -2039,6 +2065,14 @@ const filteredChampionships = useMemo(() => {
 
 
     opponentTeamId &&
+
+    Number.isInteger(Number(matchday)) &&
+
+    Number(matchday) > 0 &&
+
+    matchDate &&
+
+    teamVenue &&
 
 
     involvements.length > 0 &&
@@ -2456,6 +2490,18 @@ const filteredChampionships = useMemo(() => {
                 </Select>
               </div>
 
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Jornada</label>
+                <Input
+                  type="number"
+                  min={1}
+                  step={1}
+                  value={matchday}
+                  onChange={(event) => setMatchday(event.target.value)}
+                  placeholder="ex.: 12"
+                />
+              </div>
+
 
               <div className="space-y-2">
 
@@ -2511,6 +2557,33 @@ const filteredChampionships = useMemo(() => {
                 </p>
 
 
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Data do jogo</label>
+                <Input type="date" value={matchDate} onChange={(event) => setMatchDate(event.target.value)} />
+              </div>
+
+              <div className="space-y-2 md:col-span-2">
+                <label className="text-sm font-medium">Onde joga a equipa analisada?</label>
+                <div className="grid grid-cols-2 gap-2">
+                  <Button
+                    type="button"
+                    variant={teamVenue === "home" ? "primary" : "ghost"}
+                    className={teamVenue === "home" ? "" : "border border-border/60"}
+                    onClick={() => setTeamVenue("home")}
+                  >
+                    Casa
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={teamVenue === "away" ? "primary" : "ghost"}
+                    className={teamVenue === "away" ? "" : "border border-border/60"}
+                    onClick={() => setTeamVenue("away")}
+                  >
+                    Fora
+                  </Button>
+                </div>
               </div>
 
 

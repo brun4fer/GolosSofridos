@@ -2,13 +2,14 @@
 
 import { useEffect, useMemo, useState, useRef } from "react";
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Select } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { SimpleBar } from "@/components/ui/charts";
-import { FileText, PlayCircle, X, Eye, Trash2 } from "lucide-react";
+import { ArrowDownUp, FileText, PlayCircle, X, Eye, Trash2 } from "lucide-react";
 import { useAppContext } from "@/components/ui/app-context";
 import { GoalWizard } from "../goals/goal-wizard";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -34,6 +35,9 @@ type GoalEvent = {
   scorerName?: string | null;
   opponentTeamId?: number | null;
   opponentName?: string | null;
+  matchDate?: string | null;
+  matchday?: number | null;
+  teamVenue?: "home" | "away" | null;
   goalCoordinates?: { x: number; y: number } | null;
   fieldDrawing?: { x: number; y: number } | null;
   action?: string;
@@ -128,12 +132,18 @@ function GoalNetPinMap({ goals }: { goals: GoalEvent[] }) {
 
 export function TeamDashboard({ initialTeams }: { initialTeams: Team[] }) {
   const { selection } = useAppContext();
+  const pathname = usePathname();
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const PAGE_SIZE = 5;
-  const [seasonId, setSeasonId] = useState<string>(selection.seasonId ? String(selection.seasonId) : "");
-  const [championshipId, setChampionshipId] = useState<string>(selection.championshipId ? String(selection.championshipId) : "");
-  const [teamId, setTeamId] = useState<number | undefined>(selection.teamId);
+  const [seasonId, setSeasonId] = useState<string>(() => searchParams.get("season") ?? (selection.seasonId ? String(selection.seasonId) : ""));
+  const [championshipId, setChampionshipId] = useState<string>(() => searchParams.get("competition") ?? (selection.championshipId ? String(selection.championshipId) : ""));
+  const [teamId, setTeamId] = useState<number | undefined>(() => Number(searchParams.get("team")) || selection.teamId);
   const [teamPage, setTeamPage] = useState(0);
-  const [goalPage, setGoalPage] = useState(0);
+  const [goalPage, setGoalPage] = useState(() => Math.max(0, Number(searchParams.get("goalPage")) || 0));
+  const [goalSort, setGoalSort] = useState<"newest" | "oldest">(
+    () => (searchParams.get("goalSort") === "oldest" ? "oldest" : "newest")
+  );
   const [editingGoalId, setEditingGoalId] = useState<number | null>(null);
   const [editingGoal, setEditingGoal] = useState<any | null>(null);
   const [pendingDeleteGoalId, setPendingDeleteGoalId] = useState<number | null>(null);
@@ -261,14 +271,40 @@ export function TeamDashboard({ initialTeams }: { initialTeams: Team[] }) {
   });
 
   const goalEvents = useMemo(() => goalsQuery.data ?? [], [goalsQuery.data]);
+  const sortedGoalEvents = useMemo(
+    () =>
+      [...goalEvents].sort((a, b) => {
+        const aTime = a.matchDate ? Date.parse(a.matchDate) : 0;
+        const bTime = b.matchDate ? Date.parse(b.matchDate) : 0;
+        const comparison = aTime - bTime || a.id - b.id;
+        return goalSort === "newest" ? -comparison : comparison;
+      }),
+    [goalEvents, goalSort]
+  );
   const goalsWithGoalPoint = goalEvents.filter((goal) => goal.goalCoordinates).length;
-  const goalPageCount = Math.ceil(goalEvents.length / PAGE_SIZE);
-  const paginatedGoalEvents = goalEvents.slice(goalPage * PAGE_SIZE, (goalPage + 1) * PAGE_SIZE);
+  const goalPageCount = Math.ceil(sortedGoalEvents.length / PAGE_SIZE);
+  const paginatedGoalEvents = sortedGoalEvents.slice(goalPage * PAGE_SIZE, (goalPage + 1) * PAGE_SIZE);
+  const returnTo = useMemo(() => {
+    const params = new URLSearchParams();
+    if (seasonId) params.set("season", seasonId);
+    if (championshipId) params.set("competition", championshipId);
+    if (teamId) params.set("team", String(teamId));
+    if (goalPage) params.set("goalPage", String(goalPage));
+    if (goalSort !== "newest") params.set("goalSort", goalSort);
+    const query = params.toString();
+    return query ? `${pathname}?${query}` : pathname;
+  }, [championshipId, goalPage, goalSort, pathname, seasonId, teamId]);
   const reportHref = teamId ? `/reports/season?teamId=${teamId}` : "#";
 
   useEffect(() => {
-    setGoalPage(0);
-  }, [seasonId, championshipId, teamId, goalEvents.length]);
+    const current = searchParams.toString();
+    const query = returnTo.includes("?") ? returnTo.slice(returnTo.indexOf("?") + 1) : "";
+    if (current !== query) router.replace(returnTo, { scroll: false });
+  }, [returnTo, router, searchParams]);
+
+  useEffect(() => {
+    if (goalPage >= goalPageCount && goalPageCount > 0) setGoalPage(goalPageCount - 1);
+  }, [goalPage, goalPageCount]);
 
   const loadGoalForEdit = async (id: number) => {
     setEditingGoalId(id);
@@ -311,6 +347,7 @@ export function TeamDashboard({ initialTeams }: { initialTeams: Team[] }) {
                 setSeasonId(e.target.value);
                 setChampionshipId("");
                 setTeamId(undefined);
+                setGoalPage(0);
               }}
             >
               <option value="">Select season</option>
@@ -328,6 +365,7 @@ export function TeamDashboard({ initialTeams }: { initialTeams: Team[] }) {
               onChange={(e) => {
                 setChampionshipId(e.target.value);
                 setTeamId(undefined);
+                setGoalPage(0);
               }}
               disabled={!seasonId}
             >
@@ -341,7 +379,14 @@ export function TeamDashboard({ initialTeams }: { initialTeams: Team[] }) {
           </div>
           <div className="space-y-1">
             <label className="text-xs text-muted-foreground">Team</label>
-            <Select value={teamId?.toString() ?? ""} onChange={(e) => setTeamId(Number(e.target.value) || undefined)} disabled={!championshipId}>
+            <Select
+              value={teamId?.toString() ?? ""}
+              onChange={(e) => {
+                setTeamId(Number(e.target.value) || undefined);
+                setGoalPage(0);
+              }}
+              disabled={!championshipId}
+            >
               <option value="">Select team</option>
               {filteredTeams.map((team) => (
                 <option key={team.id} value={team.id} className="text-black">
@@ -524,7 +569,25 @@ export function TeamDashboard({ initialTeams }: { initialTeams: Team[] }) {
             </Card>
           </div>
           <Card>
-            <CardHeader title="Goals Conceded History" description="Quickly edit any conceded goal" />
+            <CardHeader
+              title="Goals Conceded History"
+              description="Quickly edit any conceded goal"
+              action={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="border border-border/60"
+                  onClick={() => {
+                    setGoalSort((value) => (value === "newest" ? "oldest" : "newest"));
+                    setGoalPage(0);
+                  }}
+                >
+                  <ArrowDownUp className="mr-1 h-4 w-4" />
+                  {goalSort === "newest" ? "Newest" : "Oldest"}
+                </Button>
+              }
+            />
             <CardContent className="space-y-2 text-sm">
               {deleteFeedback && (
                 <div className="rounded-md border border-border/60 bg-card/60 px-3 py-2 text-xs text-muted-foreground">
@@ -550,7 +613,7 @@ export function TeamDashboard({ initialTeams }: { initialTeams: Team[] }) {
                     </div>
                     <div className="flex items-center gap-2">
                       <Button variant="ghost" size="sm">
-                        <Link href={`/stats/goal/${g.id}`} className="flex items-center gap-1">
+                        <Link href={`/stats/goal/${g.id}?returnTo=${encodeURIComponent(returnTo)}`} className="flex items-center gap-1">
                           <Eye className="h-4 w-4" /> View
                         </Link>
                       </Button>

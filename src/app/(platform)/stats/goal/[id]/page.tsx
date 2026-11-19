@@ -112,9 +112,20 @@ const normalizeToken = (value?: string | null) =>
     .toLowerCase()
     .trim();
 
-export default async function GoalDetail({ params }: { params: { id: string } }) {
+function safeReturnTo(value?: string) {
+  return value?.startsWith("/teams") || value?.startsWith("/goals") ? value : "/teams";
+}
+
+export default async function GoalDetail({
+  params,
+  searchParams
+}: {
+  params: { id: string };
+  searchParams?: { returnTo?: string };
+}) {
 
   const id = Number(params.id);
+  const returnTo = safeReturnTo(searchParams?.returnTo);
 
   if (Number.isNaN(id)) return notFound();
 
@@ -162,7 +173,7 @@ export default async function GoalDetail({ params }: { params: { id: string } })
     <div className="space-y-6">
 
       <div className="flex items-center gap-3">
-        <Link href="/teams">
+        <Link href={returnTo}>
           <Button variant="ghost" size="sm" className="gap-1">
             <ArrowLeft className="h-4 w-4" /> Voltar
           </Button>
@@ -480,7 +491,7 @@ export default async function GoalDetail({ params }: { params: { id: string } })
       </div>
       {assistDrawing && goal.fieldDrawing && <Card><CardHeader title="Trajetória da referência para o remate" description={goal.attackDirection === "right_to_left" ? "Ataque adversário: direita para esquerda" : "Ataque adversário: esquerda para direita"}/><CardContent><AssistToShotPitch assist={assistDrawing} shot={goal.fieldDrawing} attackDirection={goal.attackDirection}/></CardContent></Card>}
       <div className="flex justify-end">
-        <GoalDeleteButton goalId={id} />
+        <GoalDeleteButton goalId={id} returnTo={returnTo} />
       </div>
 
     </div>
