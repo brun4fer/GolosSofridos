@@ -1,8 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { LogOut } from "lucide-react";
+import { ArrowLeft, LogOut } from "lucide-react";
 import { logoutAction } from "@/actions/auth";
 import { LanguageSelector } from "@/components/ui/language-selector";
+
+const PORTAL_URL = "https://ap-football-portal.vercel.app";
 
 type HeaderProps = { user: { username: string; workspaceName: string } };
 
@@ -22,6 +24,7 @@ export function Header({ user }: HeaderProps) {
           <div className="whitespace-nowrap text-sm font-semibold tracking-tight md:text-lg">AP - Goals Conceded</div>
         </div>
         <nav className="flex items-center gap-1 text-xs font-medium xl:text-sm">
+          <a href={PORTAL_URL} className="inline-flex h-9 items-center gap-2 rounded-lg px-2 text-xs text-cyan-300 transition hover:bg-white/5 hover:text-cyan-100" title="Voltar ao All-in-One Football Ecosystem"><ArrowLeft className="h-4 w-4" /><span className="hidden 2xl:inline">All-in-One</span></a>
           <Link href="/manage/config" className="whitespace-nowrap rounded-lg px-2 py-2 text-muted-foreground hover:bg-white/5 hover:text-foreground">
             Settings
           </Link>
