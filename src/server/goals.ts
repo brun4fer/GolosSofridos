@@ -708,8 +708,34 @@ export async function getGoalById(goalId: number) {
         .orderBy(asc(goalSubMomentActions.sequenceOrder))
     : [];
 
+  let goalNumber: number | null = null;
+  const currentGoal = row[0];
+  if (
+    supportsMatchday &&
+    supportsMatchDate &&
+    currentGoal.matchday &&
+    currentGoal.matchDate &&
+    currentGoal.opponentTeamId
+  ) {
+    const goalsInMatch = await db
+      .select({ id: goals.id })
+      .from(goals)
+      .where(
+        and(
+          eq(goals.teamId, currentGoal.teamId),
+          eq(goals.opponentTeamId, currentGoal.opponentTeamId),
+          eq(goals.matchday, currentGoal.matchday),
+          eq(goals.matchDate, currentGoal.matchDate)
+        )
+      )
+      .orderBy(asc(goals.minute), asc(goals.id));
+    const index = goalsInMatch.findIndex((goal) => goal.id === goalId);
+    goalNumber = index >= 0 ? index + 1 : null;
+  }
+
   return {
     ...row[0],
+    goalNumber,
     videoPlaybackUrl: row[0].mediaAssetId
       ? `/api/media/assets/${encodeURIComponent(row[0].mediaAssetId)}/playback`
       : row[0].videoPath,

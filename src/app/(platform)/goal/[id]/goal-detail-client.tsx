@@ -6,6 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { getGoalContextLine, getGoalHeading } from "@/lib/match-context";
 
 type Coordinate = { x: number; y: number };
 type GoalActionDto = { actionId: number; actionName?: string | null };
@@ -27,6 +28,10 @@ type GoalDetailProps = {
     id: number;
     opponentTeamId?: number | null;
     teamId: number;
+    goalNumber?: number | null;
+    matchday?: number | null;
+    matchDate?: string | null;
+    teamVenue?: "home" | "away" | null;
     scorerId: number;
     assistId?: number | null;
     minute: number;
@@ -174,8 +179,10 @@ export default function GoalDetailContent({ goal }: GoalDetailProps) {
           </Button>
         </Link>
         <div>
-          <h1 className="text-2xl font-semibold">Golo #{goal.id}</h1>
-          <p className="text-sm text-muted-foreground">Visualização detalhada com vídeo e pinpoints.</p>
+          <h1 className="text-2xl font-semibold">{getGoalHeading(goal.goalNumber)}</h1>
+          <p className="text-sm text-muted-foreground">
+            {getGoalContextLine(goal) || "Visualização detalhada com vídeo e pinpoints."}
+          </p>
         </div>
       </div>
 

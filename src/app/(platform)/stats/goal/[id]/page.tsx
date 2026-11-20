@@ -13,6 +13,7 @@ import { ArrowLeft } from "lucide-react";
 
 import Image from "next/image";
 import { GoalDeleteButton } from "./goal-delete-button";
+import { formatMatchDate, getFixtureLabel, getGoalContextLine, getGoalHeading } from "@/lib/match-context";
 
 
 
@@ -180,9 +181,11 @@ export default async function GoalDetail({
         </Link>
         <div>
 
-          <h1 className="text-2xl font-semibold">Golo #{id}</h1>
+          <h1 className="text-2xl font-semibold">{getGoalHeading(goal.goalNumber)}</h1>
 
-          <p className="text-sm text-muted-foreground">Visualização detalhada com vídeo e pinpoints.</p>
+          <p className="text-sm text-muted-foreground">
+            {getGoalContextLine(goal) || "Visualização detalhada com vídeo e pinpoints."}
+          </p>
 
         </div>
 
@@ -286,6 +289,18 @@ export default async function GoalDetail({
               <span className="text-muted-foreground">Adversário</span>
 
               <span>{goal.opponentName ?? goal.opponentTeamId ?? "-"}</span>
+
+              <span className="text-muted-foreground">Jogo</span>
+
+              <span>{getFixtureLabel(goal)}</span>
+
+              <span className="text-muted-foreground">Jornada</span>
+
+              <span>{goal.matchday ?? "-"}</span>
+
+              <span className="text-muted-foreground">Data do jogo</span>
+
+              <span>{formatMatchDate(goal.matchDate) || "-"}</span>
 
               <span className="text-muted-foreground">Jogadores envolvidos</span>
 
