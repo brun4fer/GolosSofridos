@@ -4,7 +4,7 @@ import { db } from "../db/client";
 import { actions, goalActions, goals, goalInvolvements, goalSubMomentActions, moments, players, subMoments, teams } from "../schema/schema";
 import { goalInputSchema } from "../lib/validation";
 import { requireUser } from "@/lib/auth";
-import { getMediaAsset, removeGoalMediaReference, setGoalMediaReference } from "@/lib/media-library";
+import { getMediaAssetFromCurrentApp, removeGoalMediaReference, setGoalMediaReference } from "@/lib/media-library";
 import { ensureMediaWorkspace } from "@/lib/media-workspace";
 import { requireOwnedGoal, requireOwnedTeam } from "./workspace";
 
@@ -766,7 +766,7 @@ async function upsertGoal(
   let selectedMediaWorkspaceId: string | null = null;
   if (parsed.mediaAssetId) {
     const { mediaWorkspace } = await ensureMediaWorkspace(account);
-    const selectedAsset = await getMediaAsset(mediaWorkspace.id, parsed.mediaAssetId);
+    const selectedAsset = await getMediaAssetFromCurrentApp(mediaWorkspace.id, parsed.mediaAssetId);
     if (!selectedAsset || selectedAsset.storageStatus !== "READY") {
       throw new Error("O video selecionado nao esta disponivel nesta conta");
     }
