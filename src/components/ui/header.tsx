@@ -10,7 +10,7 @@ type HeaderProps = { user: { username: string; workspaceName: string } };
 
 export function Header({ user }: HeaderProps) {
   return (
-    <header className="sticky top-0 z-20 border-b border-border/60 bg-[#0a0f1a]/80 backdrop-blur-xl">
+    <header className="app-header sticky top-0 z-20 border-b border-border/60 bg-[#0a0f1a]/80 backdrop-blur-xl">
       <div className="mx-auto flex max-w-[1400px] items-center justify-between px-4 py-4">
         <div className="flex shrink-0 items-center gap-2">
           <Image
