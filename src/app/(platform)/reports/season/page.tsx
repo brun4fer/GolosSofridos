@@ -69,7 +69,7 @@ function BarList({ rows, limit = 8 }: { rows: CountRow[]; limit?: number }) {
           <div key={row.label} className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(140px,1.7fr)] sm:items-center">
             <div className="min-w-0 text-sm font-medium text-slate-700">{row.label}</div>
             <div className="relative h-8 overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
-              <div className="absolute inset-y-0 left-0 rounded-lg bg-cyan-500" style={{ width: `${width}%` }} />
+              <div className="absolute inset-y-0 left-0 rounded-lg bg-emerald-500" style={{ width: `${width}%` }} />
               <div className="absolute inset-0 flex items-center justify-between px-3 text-xs font-semibold text-slate-950">
                 <span>{row.value}</span>
                 <span>{formatPercent(row.percent)}</span>
@@ -203,7 +203,7 @@ export default async function SeasonReportPage({ searchParams }: { searchParams:
           <div className="absolute inset-y-0 right-0 w-1/2 bg-[radial-gradient(circle_at_70%_20%,rgba(34,211,238,0.28),transparent_35%),radial-gradient(circle_at_45%_80%,rgba(16,185,129,0.22),transparent_34%)]" />
           <div className="relative flex flex-wrap items-start justify-between gap-6">
             <div className="max-w-2xl">
-              <div className="text-xs font-semibold uppercase tracking-[0.32em] text-cyan-200">Relatório Defensivo</div>
+              <div className="text-xs font-semibold uppercase tracking-[0.32em] text-emerald-200">Relatório Defensivo</div>
               <h1 className="mt-3 text-4xl font-semibold tracking-tight">{report.team.name}</h1>
               <p className="mt-3 text-sm text-slate-300">
                 {report.team.seasonName} · {report.team.championshipName}

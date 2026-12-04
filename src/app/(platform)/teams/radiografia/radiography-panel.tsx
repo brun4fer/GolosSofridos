@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -246,7 +246,7 @@ function TopPlayersCard({
     <Card
       className={cn(
         "h-full bg-[#0c1220]/70",
-        onClick && "cursor-pointer transition hover:border-cyan-400/50 hover:bg-[#0c1220]/90"
+        onClick && "cursor-pointer transition hover:border-emerald-400/50 hover:bg-[#0c1220]/90"
       )}
       role={onClick ? "button" : undefined}
       tabIndex={onClick ? 0 : undefined}
@@ -317,7 +317,7 @@ function TopMetricCard({
     <Card
       className={cn(
         "bg-[#0c1420]/70 border border-border/60",
-        onClick && "cursor-pointer transition hover:border-cyan-400/50 hover:bg-[#0c1420]/90"
+        onClick && "cursor-pointer transition hover:border-emerald-400/50 hover:bg-[#0c1420]/90"
       )}
       role={onClick ? "button" : undefined}
       tabIndex={onClick ? 0 : undefined}
@@ -375,7 +375,7 @@ function ReferencePlayersCard({ rows }: { rows: PlayerRow[] }) {
                   {row.name}
                 </span>
               </div>
-              <div className="min-w-[56px] shrink-0 pl-2 text-right text-sm font-semibold text-cyan-200">
+              <div className="min-w-[56px] shrink-0 pl-2 text-right text-sm font-semibold text-emerald-200">
                 {row.references ?? 0} R
               </div>
             </div>
@@ -1142,7 +1142,7 @@ export default function RadiographyPanel({
               </div>
               {isTransitionMomentFilter ? (
                 <div className="space-y-3">
-                  <div className="text-xs uppercase tracking-[0.2em] text-cyan-200/80">
+                  <div className="text-xs uppercase tracking-[0.2em] text-emerald-200/80">
                     Zonas da Perda
                   </div>
                   {transitionLossBreakdown.length > 0 ? (
@@ -1164,7 +1164,7 @@ export default function RadiographyPanel({
                 </div>
               ) : (
                 <div className="space-y-3">
-                  <div className="text-xs uppercase tracking-[0.2em] text-cyan-200/80">
+                  <div className="text-xs uppercase tracking-[0.2em] text-emerald-200/80">
                     Ações por Sub-momento
                   </div>
                   {subMomentActionBreakdown.length > 0 ? (
@@ -1247,13 +1247,13 @@ export default function RadiographyPanel({
                   {selectedVideoGoal?.videoPlaybackUrl ? <video key={selectedVideoGoal.id} controls className="aspect-video w-full rounded-xl bg-black object-contain" src={selectedVideoGoal.videoPlaybackUrl} /> : <div className="flex aspect-video items-center justify-center rounded-xl border border-dashed border-border/60 bg-black/40 text-sm text-muted-foreground">Sem vídeo</div>}
                 </div>
                 <div className="max-h-[520px] space-y-2 overflow-y-auto">
-                  {filteredGoals.map((goal) => <div key={goal.id} className={cn("rounded-xl border p-3", goal.id === selectedVideoGoal?.id ? "border-cyan-300/60 bg-cyan-400/10" : "border-border/60")}>
+                  {filteredGoals.map((goal) => <div key={goal.id} className={cn("rounded-xl border p-3", goal.id === selectedVideoGoal?.id ? "border-emerald-300/60 bg-emerald-400/10" : "border-border/60")}>
                     <button type="button" onClick={() => setSelectedVideoGoalId(goal.id)} className="w-full text-left">
                       <div className="flex justify-between gap-2"><span className="font-semibold">vs {goal.opponentName ?? "Adversário"}</span><span>{goal.minute}&apos;</span></div>
                       <p className="text-xs text-muted-foreground">{goal.involvedPlayerName ?? "Sem jogador"} · {goal.momentName ?? "—"}{goal.subMomentName ? ` · ${goal.subMomentName}` : ""}</p>
-                      <p className="mt-1 text-[11px] text-cyan-200">{goal.hasVideo ? "Com vídeo" : "Sem vídeo"} · {goal.attackDirection === "right_to_left" ? "← Direita para esquerda" : "Esquerda para direita →"}</p>
+                      <p className="mt-1 text-[11px] text-emerald-200">{goal.hasVideo ? "Com vídeo" : "Sem vídeo"} · {goal.attackDirection === "right_to_left" ? "← Direita para esquerda" : "Esquerda para direita →"}</p>
                     </button>
-                    <a href={`/stats/goal/${goal.id}`} className="mt-2 inline-flex text-xs font-semibold text-cyan-300 hover:text-cyan-100">Ver detalhes</a>
+                    <a href={`/stats/goal/${goal.id}`} className="mt-2 inline-flex text-xs font-semibold text-emerald-300 hover:text-emerald-100">Ver detalhes</a>
                   </div>)}
                 </div>
               </CardContent>

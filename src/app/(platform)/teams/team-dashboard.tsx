@@ -462,7 +462,7 @@ export function TeamDashboard({ initialTeams }: { initialTeams: Team[] }) {
               </Card>
 
               <Card
-                className="border-border/60 bg-slate-900/55 cursor-pointer transition hover:border-cyan-400/50 hover:bg-slate-900/70"
+                className="border-border/60 bg-slate-900/55 cursor-pointer transition hover:border-emerald-400/50 hover:bg-slate-900/70"
                 role="button"
                 tabIndex={0}
                 onClick={() => openRankingModal("Reference player", scorerRankingItems, "goal conceded", "goals conceded")}
@@ -491,7 +491,7 @@ export function TeamDashboard({ initialTeams }: { initialTeams: Team[] }) {
               </Card>
 
               <Card
-                className="border-border/60 bg-slate-900/55 cursor-pointer transition hover:border-cyan-400/50 hover:bg-slate-900/70"
+                className="border-border/60 bg-slate-900/55 cursor-pointer transition hover:border-emerald-400/50 hover:bg-slate-900/70"
                 role="button"
                 tabIndex={0}
                 onClick={() =>
@@ -606,7 +606,7 @@ export function TeamDashboard({ initialTeams }: { initialTeams: Team[] }) {
                       <Badge className="bg-emerald-500/10 text-emerald-100">Reference player</Badge>
                       <Badge className="bg-slate-700/60 text-slate-50">vs {g.opponentName ?? "Unknown opponent"}</Badge>
                       {g.goalCoordinates && (
-                        <Badge className="bg-cyan-500/10 text-cyan-100">
+                        <Badge className="bg-emerald-500/10 text-emerald-100">
                           ({g.goalCoordinates.x.toFixed(2)}, {g.goalCoordinates.y.toFixed(2)})
                         </Badge>
                       )}

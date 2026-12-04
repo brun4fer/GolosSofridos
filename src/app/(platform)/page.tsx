@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 export default function HomePage() {
   return (
     <div className="space-y-8">
-      <section className="rounded-2xl border border-border/60 bg-gradient-to-br from-[#0f1729] via-[#0a0f1a] to-[#0f1729] px-8 py-10 shadow-2xl shadow-cyan-500/10">
+      <section className="rounded-2xl border border-border/60 bg-gradient-to-br from-[#0f1729] via-[#0a0f1a] to-[#0f1729] px-8 py-10 shadow-2xl shadow-emerald-500/10">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="space-y-3">
             <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground">Análises profissionais</p>
@@ -18,7 +18,7 @@ export default function HomePage() {
             </p>
             <div className="flex flex-wrap gap-3">
               <Badge className="bg-emerald-500/20 text-emerald-200">UI Dark Ops</Badge>
-              <Badge className="bg-cyan-500/20 text-cyan-100">Agregação em tempo real</Badge>
+              <Badge className="bg-emerald-500/20 text-emerald-100">Agregação em tempo real</Badge>
               <Badge className="bg-white/10 text-white/80">PostgreSQL / Drizzle</Badge>
             </div>
           </div>

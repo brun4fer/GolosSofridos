@@ -232,7 +232,7 @@ export function GoalsPageClient() {
                   <Badge className="bg-emerald-500/10 text-emerald-100">Jogador referência</Badge>
                   <Badge className="bg-slate-700/60 text-slate-50">vs {goal.opponentName ?? "Adversário indefinido"}</Badge>
                   {goal.goalCoordinates && (
-                    <Badge className="bg-cyan-500/10 text-cyan-100">
+                    <Badge className="bg-emerald-500/10 text-emerald-100">
                       ({goal.goalCoordinates.x.toFixed(2)}, {goal.goalCoordinates.y.toFixed(2)})
                     </Badge>
                   )}

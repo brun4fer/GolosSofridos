@@ -16,7 +16,7 @@ export default async function LoginPage({ searchParams }: { searchParams: { erro
         <div className="flex items-center gap-3">
           <Image src="/icon-192.png" alt="" width={48} height={48} className="rounded-xl" priority />
           <div>
-            <p className="text-xs uppercase tracking-[0.22em] text-cyan-300">AP Football</p>
+            <p className="text-xs uppercase tracking-[0.22em] text-emerald-300">AP Football</p>
             <h1 className="text-xl font-semibold">Goals Conceded</h1>
           </div>
         </div>
@@ -44,7 +44,7 @@ export default async function LoginPage({ searchParams }: { searchParams: { erro
         </label>
         <button className="h-11 w-full rounded-lg bg-primary px-4 font-semibold text-primary-foreground hover:bg-primary/90">Sign in</button>
         <p className="text-center text-sm text-muted-foreground">
-          No account yet? <Link href="/register" className="font-semibold text-cyan-300 hover:text-cyan-200">Create one</Link>
+          No account yet? <Link href="/register" className="font-semibold text-emerald-300 hover:text-emerald-200">Create one</Link>
         </p>
       </form>
     </main>

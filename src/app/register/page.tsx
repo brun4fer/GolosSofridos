@@ -23,7 +23,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: { e
       <form action={registerAction} className="glass w-full max-w-md space-y-5 rounded-2xl p-7">
         <div className="flex items-center gap-3">
           <Image src="/icon-192.png" alt="" width={48} height={48} className="rounded-xl" priority />
-          <div><p className="text-xs uppercase tracking-[0.22em] text-cyan-300">AP Football</p><h1 className="text-xl font-semibold">Create account</h1></div>
+          <div><p className="text-xs uppercase tracking-[0.22em] text-emerald-300">AP Football</p><h1 className="text-xl font-semibold">Create account</h1></div>
         </div>
         <div>
           <h2 className="text-2xl font-semibold">Your private workspace</h2>
@@ -35,7 +35,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: { e
         <label className="block space-y-1.5 text-sm"><span>Password</span><input name="password" type="password" autoComplete="new-password" minLength={10} maxLength={256} required className="h-11 w-full rounded-lg border border-input bg-background/80 px-3" /></label>
         <label className="block space-y-1.5 text-sm"><span>Confirm password</span><input name="confirmPassword" type="password" autoComplete="new-password" minLength={10} maxLength={256} required className="h-11 w-full rounded-lg border border-input bg-background/80 px-3" /></label>
         <button className="h-11 w-full rounded-lg bg-primary px-4 font-semibold text-primary-foreground hover:bg-primary/90">Create private workspace</button>
-        <p className="text-center text-sm text-muted-foreground">Already registered? <Link href="/login" className="font-semibold text-cyan-300 hover:text-cyan-200">Sign in</Link></p>
+        <p className="text-center text-sm text-muted-foreground">Already registered? <Link href="/login" className="font-semibold text-emerald-300 hover:text-emerald-200">Sign in</Link></p>
       </form>
     </main>
   );

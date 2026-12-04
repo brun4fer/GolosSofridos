@@ -12,7 +12,7 @@ export function LanguageSelector() {
         <span
           aria-hidden="true"
           className={[
-            "pointer-events-none absolute inset-y-0 left-0 w-1/2 rounded-md bg-cyan-400/15 transition-transform duration-200 ease-out",
+            "pointer-events-none absolute inset-y-0 left-0 w-1/2 rounded-md bg-emerald-400/15 transition-transform duration-200 ease-out",
             locale === "en" ? "translate-x-full" : "translate-x-0"
           ].join(" ")}
         />
@@ -23,7 +23,7 @@ export function LanguageSelector() {
             onClick={() => setLocale(option as Locale)}
             className={[
               "relative z-10 w-full rounded-md px-2 py-1 text-[11px] font-semibold uppercase transition-colors duration-200",
-              locale === option ? "text-cyan-100" : "text-muted-foreground hover:text-white"
+              locale === option ? "text-emerald-100" : "text-muted-foreground hover:text-white"
             ].join(" ")}
             aria-pressed={locale === option}
           >

@@ -254,8 +254,8 @@ function StepIndicator({ current, steps }: { current: StepId; steps: readonly { 
   return (
 
     <div className="overflow-x-auto pb-1">
-      <div className="relative inline-flex min-w-max items-center gap-2 rounded-2xl border border-border/60 bg-gradient-to-r from-cyan-500/10 via-emerald-500/5 to-transparent px-3 py-2 sm:px-4 sm:py-3">
-        <div className="absolute inset-x-0 top-1 h-[2px] bg-gradient-to-r from-cyan-500/50 via-emerald-400/50 to-transparent" />
+      <div className="relative inline-flex min-w-max items-center gap-2 rounded-2xl border border-border/60 bg-gradient-to-r from-emerald-500/10 via-emerald-500/5 to-transparent px-3 py-2 sm:px-4 sm:py-3">
+        <div className="absolute inset-x-0 top-1 h-[2px] bg-gradient-to-r from-emerald-500/50 via-emerald-400/50 to-transparent" />
 
         {steps.map((step, idx) => {
 
@@ -279,7 +279,7 @@ function StepIndicator({ current, steps }: { current: StepId; steps: readonly { 
                 isActive
 
 
-                  ? "border-cyan-400 bg-cyan-400/20 text-white shadow-[0_0_20px_rgba(34,211,238,0.35)]"
+                  ? "border-emerald-400 bg-emerald-400/20 text-white shadow-[0_0_20px_rgba(34,211,238,0.35)]"
 
 
                   : isDone
@@ -902,7 +902,7 @@ function CreateItemModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
 
 
-      <div className="w-full max-w-md rounded-2xl border border-border/70 bg-[#0c1527] p-5 shadow-2xl shadow-cyan-500/15">
+      <div className="w-full max-w-md rounded-2xl border border-border/70 bg-[#0c1527] p-5 shadow-2xl shadow-emerald-500/15">
 
 
         <div className="text-lg font-semibold text-white">{title}</div>
@@ -2294,7 +2294,7 @@ const filteredChampionships = useMemo(() => {
               <div className="text-xs text-muted-foreground">
 
 
-                Precisa criar uma época? <a href="/manage/config" className="text-cyan-300 underline">Abrir Configurações</a>
+                Precisa criar uma época? <a href="/manage/config" className="text-emerald-300 underline">Abrir Configurações</a>
 
 
               </div>
@@ -2399,7 +2399,7 @@ const filteredChampionships = useMemo(() => {
               <div className="text-xs text-muted-foreground">
 
 
-                Precisa criar um campeonato? <a href="/manage/config" className="text-cyan-300 underline">Abrir Configurações</a>
+                Precisa criar um campeonato? <a href="/manage/config" className="text-emerald-300 underline">Abrir Configurações</a>
 
 
               </div>
@@ -2840,7 +2840,7 @@ const filteredChampionships = useMemo(() => {
                         Seleciona apenas as fases observadas (cada fase é opcional).
                       </p>
                     </div>
-                    <Badge className="bg-cyan-500/10 text-cyan-100">
+                    <Badge className="bg-emerald-500/10 text-emerald-100">
                       {defensiveOrganizationSequenceSelection.length} acoes selecionadas
                     </Badge>
                   </div>
@@ -2856,7 +2856,7 @@ const filteredChampionships = useMemo(() => {
                           className="rounded-2xl border border-border/70 bg-gradient-to-b from-slate-900/70 to-slate-950/50 p-3 shadow-[0_16px_32px_rgba(2,6,23,0.4)]"
                         >
                           <div className="mb-2 flex items-center justify-between">
-                            <span className="rounded-md border border-cyan-400/30 bg-cyan-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-cyan-200">
+                            <span className="rounded-md border border-emerald-400/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-200">
                               Fase {row.sequenceOrder}
                             </span>
                             <span className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
@@ -2883,7 +2883,7 @@ const filteredChampionships = useMemo(() => {
                                       "group rounded-lg border px-2 py-2 text-xs transition",
                                       isSelected
                                         ? "border-emerald-400 bg-emerald-500/12 text-emerald-100"
-                                        : "border-border/50 bg-card/60 text-muted-foreground hover:border-cyan-400/40 hover:text-white"
+                                        : "border-border/50 bg-card/60 text-muted-foreground hover:border-emerald-400/40 hover:text-white"
                                     )}
                                   >
                                     {editingCatalogActionId === action.id ? <div className="space-y-2">
@@ -2999,7 +2999,7 @@ const filteredChampionships = useMemo(() => {
                                 </span>
                                 <button
                                   type="button"
-                                  className="rounded-md p-1.5 text-cyan-200 transition hover:bg-cyan-500/15 hover:text-cyan-100"
+                                  className="rounded-md p-1.5 text-emerald-200 transition hover:bg-emerald-500/15 hover:text-emerald-100"
                                   aria-label={`Editar ação ${action.name}`}
                                   title="Editar ação"
                                   onClick={(event) => {
@@ -3041,8 +3041,8 @@ const filteredChampionships = useMemo(() => {
                       </div>
                     )}
                     {editingCatalogActionId && filteredActions.some((action) => action.id === editingCatalogActionId) && (
-                      <div className="rounded-xl border border-cyan-400/30 bg-cyan-500/5 p-3">
-                        <p className="mb-2 text-xs font-semibold text-cyan-100">Editar ação</p>
+                      <div className="rounded-xl border border-emerald-400/30 bg-emerald-500/5 p-3">
+                        <p className="mb-2 text-xs font-semibold text-emerald-100">Editar ação</p>
                         <div className="grid gap-2 md:grid-cols-[minmax(0,1fr)_180px_auto_auto]">
                           <Input value={editingCatalogActionName} onChange={(event) => setEditingCatalogActionName(event.target.value)} aria-label="Nome da ação" />
                           <Select value={editingCatalogActionContext} onChange={(event) => setEditingCatalogActionContext(event.target.value as "field" | "field_goal")}><option value="field">Campo</option><option value="field_goal">Campo + Baliza</option></Select>
@@ -3543,7 +3543,7 @@ const filteredChampionships = useMemo(() => {
 
 
               <div className="space-y-2 rounded-xl border border-border/60 bg-card/60 p-3">
-                <div className="flex items-center justify-between"><span className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Trajetoria: referencia para remate</span><span className="text-xs text-cyan-200">{attackDirection === "right_to_left" ? "Direita para esquerda" : "Esquerda para direita"}</span></div>
+                <div className="flex items-center justify-between"><span className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Trajetoria: referencia para remate</span><span className="text-xs text-emerald-200">{attackDirection === "right_to_left" ? "Direita para esquerda" : "Esquerda para direita"}</span></div>
                 <AssistToShotPitch assist={assistDrawingPoint} shot={fieldPoint} attackDirection={attackDirection} />
               </div>
 
@@ -3799,7 +3799,7 @@ const filteredChampionships = useMemo(() => {
 
 
 
-          {message && <div className="text-sm text-cyan-300">{message}</div>}
+          {message && <div className="text-sm text-emerald-300">{message}</div>}
 
 
         </CardContent>
