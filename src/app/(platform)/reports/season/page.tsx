@@ -102,7 +102,7 @@ function MiniTable({ rows, valueLabel = "golos" }: { rows: CountRow[]; valueLabe
 function GoalNetMap({ points }: { points: MapPoint[] }) {
   return (
     <svg viewBox="0 0 120 80" className="h-auto w-full rounded-xl border border-slate-200 bg-slate-950">
-      <rect x="6" y="8" width="108" height="64" rx="5" fill="#0f172a" stroke="#67e8f9" strokeWidth="0.8" />
+      <rect x="6" y="8" width="108" height="64" rx="5" fill="#0f172a" stroke="#3ee6a8" strokeWidth="0.8" />
       <path d="M6 24h108M6 40h108M6 56h108M28 8v64M50 8v64M72 8v64M94 8v64" stroke="rgba(226,232,240,0.22)" strokeWidth="0.6" />
       {points.map((point, index) => (
         <g key={`${point.minute}-${index}`} transform={`translate(${point.x * 120}, ${point.y * 80})`}>
@@ -200,7 +200,7 @@ export default async function SeasonReportPage({ searchParams }: { searchParams:
       />
       <main className="report-page mx-auto my-8 max-w-6xl overflow-hidden rounded-[28px] border border-slate-800 bg-slate-100 shadow-2xl">
         <header className="relative overflow-hidden bg-slate-950 px-8 py-8 text-white">
-          <div className="absolute inset-y-0 right-0 w-1/2 bg-[radial-gradient(circle_at_70%_20%,rgba(34,211,238,0.28),transparent_35%),radial-gradient(circle_at_45%_80%,rgba(16,185,129,0.22),transparent_34%)]" />
+          <div className="absolute inset-y-0 right-0 w-1/2 bg-[radial-gradient(circle_at_70%_20%,rgba(62,230,168,0.28),transparent_35%),radial-gradient(circle_at_45%_80%,rgba(16,185,129,0.22),transparent_34%)]" />
           <div className="relative flex flex-wrap items-start justify-between gap-6">
             <div className="max-w-2xl">
               <div className="text-xs font-semibold uppercase tracking-[0.32em] text-emerald-200">Relatório Defensivo</div>

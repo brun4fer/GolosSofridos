@@ -124,7 +124,7 @@ function Pitch({ x, y, attackDirection = "left_to_right" }: Coordinate & { attac
       <circle cx="52.5" cy="34" r="9.15" stroke="rgba(148,163,184,0.35)" fill="none" />
       <rect x="1" y="20" width="14" height="28" stroke="rgba(148,163,184,0.35)" fill="none" />
       <rect x="90" y="20" width="14" height="28" stroke="rgba(148,163,184,0.35)" fill="none" />
-      <line x1={attackDirection === "left_to_right" ? 39 : 66} y1="64" x2={attackDirection === "left_to_right" ? 64 : 41} y2="64" stroke="#22d3ee" />
+      <line x1={attackDirection === "left_to_right" ? 39 : 66} y1="64" x2={attackDirection === "left_to_right" ? 64 : 41} y2="64" stroke="#3ee6a8" />
       <g transform={`translate(${x * 105}, ${y * 68})`}>
         <circle r="4" fill="#f5f5f5" stroke="#0f172a" strokeWidth="0.6" />
         <circle r="2.1" fill="#0f172a" />

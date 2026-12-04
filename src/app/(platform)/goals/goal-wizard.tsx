@@ -279,7 +279,7 @@ function StepIndicator({ current, steps }: { current: StepId; steps: readonly { 
                 isActive
 
 
-                  ? "border-emerald-400 bg-emerald-400/20 text-white shadow-[0_0_20px_rgba(34,211,238,0.35)]"
+                  ? "border-emerald-400 bg-emerald-400/20 text-white shadow-[0_0_20px_rgba(62,230,168,0.35)]"
 
 
                   : isDone
@@ -415,7 +415,7 @@ function LossSpaceGrid({
       <InteractiveMapFrame>
         <svg viewBox="0 0 120 80" className={cn(mapSvgClass, readOnly ? "cursor-default" : "cursor-pointer")}>
           <rect x="4" y="6" width="112" height="68" rx="6" fill="#0b172a" stroke="#1e293b" strokeWidth="1.2" />
-          <rect x="8" y="10" width="104" height="60" rx="4" fill="rgba(6,24,40,0.72)" stroke="rgba(34,211,238,0.25)" strokeWidth="0.8" />
+          <rect x="8" y="10" width="104" height="60" rx="4" fill="rgba(6,24,40,0.72)" stroke="rgba(62,230,168,0.25)" strokeWidth="0.8" />
           <line x1="60" y1="10" x2="60" y2="70" stroke="rgba(226,232,240,0.35)" strokeWidth="0.8" strokeDasharray="3 3" />
           <rect x="8" y="22" width="16" height="36" fill="none" stroke="rgba(226,232,240,0.4)" strokeWidth="0.8" />
           <rect x="8" y="29" width="7" height="22" fill="none" stroke="rgba(226,232,240,0.4)" strokeWidth="0.8" />
@@ -438,8 +438,8 @@ function LossSpaceGrid({
                   y={zone.y}
                   width={zone.width}
                   height={zone.height}
-                  fill={selected ? "rgba(34, 211, 238, 0.3)" : "rgba(15,23,42,0.04)"}
-                  stroke={selected ? "rgba(34,211,238,0.95)" : "rgba(226,232,240,0.45)"}
+                  fill={selected ? "rgba(62, 230, 168, 0.3)" : "rgba(15,23,42,0.04)"}
+                  stroke={selected ? "rgba(62,230,168,0.95)" : "rgba(226,232,240,0.45)"}
                   strokeWidth={selected ? 1.2 : 0.7}
                 />
                 <text
@@ -747,7 +747,7 @@ function PitchPinpoint({
 
           <defs>
             <marker id={attackArrowId} markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
-              <path d="M0,0 L6,3 L0,6 Z" fill="#22d3ee" />
+              <path d="M0,0 L6,3 L0,6 Z" fill="#3ee6a8" />
             </marker>
           </defs>
 
@@ -757,8 +757,8 @@ function PitchPinpoint({
 
           <rect x="8" y="10" width="104" height="60" rx="4" fill="url(#pitchGradient)" stroke="rgba(148,163,184,0.35)" strokeWidth="0.8" />
 
-          <line x1={attackDirection === "left_to_right" ? 45 : 75} y1="75" x2={attackDirection === "left_to_right" ? 75 : 45} y2="75" stroke="#22d3ee" strokeWidth="1.2" markerEnd={`url(#${attackArrowId})`} />
-          <text x="60" y="73" textAnchor="middle" fill="#67e8f9" fontSize="3.2" fontWeight="700">ATAQUE ADVERSARIO</text>
+          <line x1={attackDirection === "left_to_right" ? 45 : 75} y1="75" x2={attackDirection === "left_to_right" ? 75 : 45} y2="75" stroke="#3ee6a8" strokeWidth="1.2" markerEnd={`url(#${attackArrowId})`} />
+          <text x="60" y="73" textAnchor="middle" fill="#3ee6a8" fontSize="3.2" fontWeight="700">ATAQUE ADVERSARIO</text>
 
 
           <line x1="60" y1="10" x2="60" y2="70" stroke="rgba(148,163,184,0.35)" strokeWidth="0.8" strokeDasharray="3 3" />
@@ -828,7 +828,7 @@ function AssistToShotPitch({ assist, shot, attackDirection }: { assist: Point | 
       <line x1="60" y1="6" x2="60" y2="74" stroke="rgba(148,163,184,.35)" strokeDasharray="3 3" />
       <circle cx="60" cy="40" r="9" stroke="rgba(148,163,184,.35)" fill="none" />
       <rect x="4" y="24" width="17" height="32" stroke="rgba(148,163,184,.35)" fill="none" /><rect x="99" y="24" width="17" height="32" stroke="rgba(148,163,184,.35)" fill="none" />
-      <line x1={attackDirection === "left_to_right" ? 43 : 77} y1="76" x2={attackDirection === "left_to_right" ? 77 : 43} y2="76" stroke="#22d3ee" markerEnd={`url(#${markerId})`} />
+      <line x1={attackDirection === "left_to_right" ? 43 : 77} y1="76" x2={attackDirection === "left_to_right" ? 77 : 43} y2="76" stroke="#3ee6a8" markerEnd={`url(#${markerId})`} />
       {assist && shot && <line x1={assist.x * 120} y1={assist.y * 80} x2={shot.x * 120} y2={shot.y * 80} stroke="#38bdf8" strokeWidth="1.8" markerEnd={`url(#${markerId})`} />}
       {assist && <circle cx={assist.x * 120} cy={assist.y * 80} r="3" fill="#38bdf8" />}
       {shot && <circle cx={shot.x * 120} cy={shot.y * 80} r="3" fill="#22c55e" />}

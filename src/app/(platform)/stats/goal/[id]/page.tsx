@@ -78,8 +78,8 @@ function Pitch({ x, y, pinColor = "#22c55e", attackDirection = "left_to_right" }
       <rect x="1" y="20" width="14" height="28" stroke="rgba(148,163,184,0.35)" fill="none" />
 
       <rect x="90" y="20" width="14" height="28" stroke="rgba(148,163,184,0.35)" fill="none" />
-      <line x1={attackDirection === "left_to_right" ? 39 : 66} y1="64" x2={attackDirection === "left_to_right" ? 64 : 41} y2="64" stroke="#22d3ee" strokeWidth="1" />
-      <path d={attackDirection === "left_to_right" ? "M64 61.8L69 64L64 66.2Z" : "M41 61.8L36 64L41 66.2Z"} fill="#22d3ee" />
+      <line x1={attackDirection === "left_to_right" ? 39 : 66} y1="64" x2={attackDirection === "left_to_right" ? 64 : 41} y2="64" stroke="#3ee6a8" strokeWidth="1" />
+      <path d={attackDirection === "left_to_right" ? "M64 61.8L69 64L64 66.2Z" : "M41 61.8L36 64L41 66.2Z"} fill="#3ee6a8" />
 
       <g transform={`translate(${x * 105}, ${y * 68})`}>
 
@@ -102,7 +102,7 @@ function AssistToShotPitch({ assist, shot, attackDirection }: { assist: { x: num
     <defs><marker id="detail-pass-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#38bdf8" /></marker></defs>
     <rect x="1" y="1" width="103" height="66" rx="8" fill="#0b172a" stroke="#1e293b" /><line x1="52.5" y1="1" x2="52.5" y2="67" stroke="rgba(148,163,184,.35)" strokeDasharray="3 3"/><circle cx="52.5" cy="34" r="9.15" stroke="rgba(148,163,184,.35)" fill="none"/>
     <line x1={assist.x*105} y1={assist.y*68} x2={shot.x*105} y2={shot.y*68} stroke="#38bdf8" strokeWidth="1.6" markerEnd="url(#detail-pass-arrow)"/><circle cx={assist.x*105} cy={assist.y*68} r="2.8" fill="#38bdf8"/><circle cx={shot.x*105} cy={shot.y*68} r="2.8" fill="#22c55e"/>
-    <line x1={attackDirection === "left_to_right" ? 39 : 66} y1="64" x2={attackDirection === "left_to_right" ? 64 : 41} y2="64" stroke="#22d3ee" />
+    <line x1={attackDirection === "left_to_right" ? 39 : 66} y1="64" x2={attackDirection === "left_to_right" ? 64 : 41} y2="64" stroke="#3ee6a8" />
   </svg>;
 }
 
