@@ -8,7 +8,7 @@
   --foreground: 198 18% 92%;
   --card: 222 38% 10%;
   --card-foreground: 198 18% 92%;
-  --primary: 183 85% 55%;
+  --primary: 158 77% 57%;
   --primary-foreground: 210 20% 8%;
   --secondary: 213 36% 18%;
   --secondary-foreground: 198 18% 92%;
@@ -18,8 +18,8 @@
   --accent-foreground: 210 20% 8%;
   --border: 220 30% 18%;
   --input: 220 30% 18%;
-  --ring: 183 85% 62%;
-  --glow: 183 85% 55%;
+  --ring: 158 77% 57%;
+  --glow: 158 77% 57%;
   --radius: 14px;
 }
 
