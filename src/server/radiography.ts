@@ -42,7 +42,6 @@ const setPieceCase = sql`
   END
 `;
 
-const onlyLocal = (path?: string | null) => (path && path.startsWith("http") ? null : path || null);
 
 async function hasTable(tableName: string) {
   try {
@@ -746,6 +745,6 @@ export async function getRadiography(teamId: number, filters?: RadiographyFilter
     })),
     momentGoals: momentGoalsRows.rows[0]?.goals ?? 0,
     teamGoals: teamGoalsRows.rows[0]?.goals ?? 0,
-    team: teamMeta ? { ...teamMeta, emblemPath: onlyLocal(teamMeta.emblemPath) } : null
+    team: teamMeta ?? null
   };
 }

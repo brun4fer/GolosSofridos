@@ -236,12 +236,14 @@ export default function ManageTeamsPage() {
           <div className="space-y-1">
             <label className="text-xs text-muted-foreground">Emblema (upload)</label>
             <FileUpload
+              teamBadge
               label={form.emblemPath ? "Atualizar emblema" : "Carregar emblema"}
               accept="image/*"
               value={form.emblemPath}
               onChange={(path) => setForm({ ...form, emblemPath: path })}
-              helperText="Suporta PNG/JPG. Guarda no servidor local."
+              helperText="Usa uma imagem JPG, PNG ou WebP. O emblema é guardado na cloud."
             />
+            {form.emblemPath && <img src={form.emblemPath} alt="Pré-visualização do emblema" className="h-16 w-16 object-contain" />}
           </div>
           <div className="space-y-1">
             <label className="text-xs text-muted-foreground">Radiografia Defensiva (PDF)</label>

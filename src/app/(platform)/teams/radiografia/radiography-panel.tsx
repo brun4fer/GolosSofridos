@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { PlayerPhoto } from "@/components/player-photo";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -95,19 +94,6 @@ type RadiographyResponse = {
   }>;
 };
 
-const defaultImage = "/images/default.png";
-const resolveImageSrc = (value?: string | null) => {
-  const src = value?.trim();
-  if (!src) return defaultImage;
-  if (src.startsWith("/")) return src;
-  try {
-    const parsed = new URL(src);
-    if (parsed.protocol === "http:" || parsed.protocol === "https:") return src;
-  } catch {
-    return defaultImage;
-  }
-  return defaultImage;
-};
 
 const LABEL_OVERRIDES: Record<string, string> = {
   organizacao: "Organização",
@@ -958,13 +944,7 @@ export default function RadiographyPanel({
       <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-border/60 bg-[#0b1220] p-5 shadow-lg">
         {currentTeam?.emblemPath && (
           <div className="relative h-12 w-12 overflow-hidden rounded-full border border-border/60 bg-slate-900">
-            <Image
-              src={resolveImageSrc(currentTeam.emblemPath)}
-              alt={currentTeam.name}
-              fill
-              sizes="48px"
-              className="object-cover"
-            />
+            <img src={currentTeam.emblemPath} alt={currentTeam.name} className="h-full w-full object-contain" />
           </div>
         )}
         <div className="flex-1 min-w-[220px]">

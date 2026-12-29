@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { playerPhotoContentType, playerPhotoKey } from "./player-photo-storage";
+import { playerPhotoContentType, playerPhotoKey, teamBadgeKey } from "./player-photo-storage";
 
 test("player photos are stored in the account's workspace", () => {
   assert.notEqual(playerPhotoKey(10, "photo"), playerPhotoKey(11, "photo"));
   assert.match(playerPhotoKey(10, "photo"), /^goals-conceded\/workspaces\/10\/player-photos\//);
+  assert.match(teamBadgeKey(10, "badge"), /^goals-conceded\/workspaces\/10\/team-badges\//);
+  assert.notEqual(teamBadgeKey(10, "badge"), teamBadgeKey(11, "badge"));
+  assert.notEqual(teamBadgeKey(10, "same"), playerPhotoKey(10, "same"));
 });
 
 test("only supported image signatures are accepted", () => {

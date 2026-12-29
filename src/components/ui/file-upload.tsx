@@ -68,11 +68,11 @@ async function preparePlayerPhoto(file: File): Promise<Blob> {
   }
 }
 
-async function uploadPlayerPhoto(file: File): Promise<string> {
+async function uploadCloudImage(file: File, endpoint: string): Promise<string> {
   const prepared = await preparePlayerPhoto(file);
   const formData = new FormData();
   formData.append("file", prepared, file.name);
-  const response = await fetch("/api/player-photos", { method: "POST", body: formData, cache: "no-store" });
+  const response = await fetch(endpoint, { method: "POST", body: formData, cache: "no-store" });
   const body = await response.json().catch(() => ({})) as { path?: string; error?: string };
   if (!response.ok || !body.path) throw new Error(body.error || "Não foi possível carregar a fotografia. Tenta novamente.");
   return body.path;
@@ -86,9 +86,10 @@ type Props = {
   helperText?: string;
   className?: string;
   playerPhoto?: boolean;
+  teamBadge?: boolean;
 };
 
-export function FileUpload({ label, accept, value, onChange, helperText, className, playerPhoto = false }: Props) {
+export function FileUpload({ label, accept, value, onChange, helperText, className, playerPhoto = false, teamBadge = false }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -101,8 +102,8 @@ export function FileUpload({ label, accept, value, onChange, helperText, classNa
     setError(null);
     setUploading(true);
     try {
-      if (playerPhoto) {
-        onChange?.(await uploadPlayerPhoto(file));
+      if (playerPhoto || teamBadge) {
+        onChange?.(await uploadCloudImage(file, teamBadge ? "/api/team-badges" : "/api/player-photos"));
         return;
       }
       let uploadPath: string | null = null;
