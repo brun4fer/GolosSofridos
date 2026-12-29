@@ -233,12 +233,14 @@ const teamLookup = useMemo(() => new Map(teams.map((t) => [t.id, t.name])), [tea
           <div className="space-y-1">
             <label className="text-xs text-muted-foreground">Foto</label>
             <FileUpload
+              playerPhoto
               label={form.photoPath ? "Atualizar foto" : "Carregar foto"}
               accept="image/*"
               value={form.photoPath}
               onChange={(path) => setForm({ ...form, photoPath: path })}
-              helperText="Use JPG/PNG; guardado no Vercel Blob com URL pública."
+              helperText="Usa uma fotografia JPG, PNG ou WebP. A foto é guardada na cloud."
             />
+            {form.photoPath && <PlayerPhoto src={form.photoPath} name={form.name} className="h-16 w-16" />}
           </div>
           
 

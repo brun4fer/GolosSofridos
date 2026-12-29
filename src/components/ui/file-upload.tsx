@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 const RETRYABLE_UPLOAD_STATUSES = new Set([408, 425, 429, 500, 502, 503, 504]);
 const UPLOAD_ATTEMPTS = 3;
 const SERVER_UPLOAD_LIMIT_BYTES = 4 * 1024 * 1024;
+const PLAYER_PHOTO_LIMIT_BYTES = 3 * 1024 * 1024;
 
 class UploadError extends Error {
   constructor(message: string, readonly retryable: boolean) {
@@ -42,6 +43,41 @@ async function uploadFromBrowser(file: File) {
   return blob.url;
 }
 
+async function preparePlayerPhoto(file: File): Promise<Blob> {
+  if (file.size <= PLAYER_PHOTO_LIMIT_BYTES) return file;
+  const source = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    await new Promise<void>((resolve, reject) => {
+      image.onload = () => resolve();
+      image.onerror = () => reject(new Error("Não foi possível abrir esta imagem. Tenta uma fotografia JPG, PNG ou WebP."));
+      image.src = source;
+    });
+    const scale = Math.min(1, 1600 / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Não foi possível preparar a fotografia neste navegador.");
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const result = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", .84));
+    if (!result || result.size > PLAYER_PHOTO_LIMIT_BYTES) throw new Error("A fotografia é demasiado grande. Tenta uma imagem mais pequena.");
+    return result;
+  } finally {
+    URL.revokeObjectURL(source);
+  }
+}
+
+async function uploadPlayerPhoto(file: File): Promise<string> {
+  const prepared = await preparePlayerPhoto(file);
+  const formData = new FormData();
+  formData.append("file", prepared, file.name);
+  const response = await fetch("/api/player-photos", { method: "POST", body: formData, cache: "no-store" });
+  const body = await response.json().catch(() => ({})) as { path?: string; error?: string };
+  if (!response.ok || !body.path) throw new Error(body.error || "Não foi possível carregar a fotografia. Tenta novamente.");
+  return body.path;
+}
+
 type Props = {
   label: string;
   accept?: string;
@@ -49,9 +85,10 @@ type Props = {
   onChange?: (path: string) => void;
   helperText?: string;
   className?: string;
+  playerPhoto?: boolean;
 };
 
-export function FileUpload({ label, accept, value, onChange, helperText, className }: Props) {
+export function FileUpload({ label, accept, value, onChange, helperText, className, playerPhoto = false }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -64,6 +101,10 @@ export function FileUpload({ label, accept, value, onChange, helperText, classNa
     setError(null);
     setUploading(true);
     try {
+      if (playerPhoto) {
+        onChange?.(await uploadPlayerPhoto(file));
+        return;
+      }
       let uploadPath: string | null = null;
 
       try {
