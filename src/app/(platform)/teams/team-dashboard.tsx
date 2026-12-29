@@ -14,6 +14,7 @@ import { useAppContext } from "@/components/ui/app-context";
 import { GoalWizard } from "../goals/goal-wizard";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { RankingModal, type RankingModalItem } from "@/components/ui/ranking-modal";
+import { PlayerPhoto } from "@/components/player-photo";
 
 type Team = {
   id: number;
@@ -43,9 +44,9 @@ type GoalEvent = {
   action?: string;
 };
 
-type ScorerRankingRow = { id: number; name: string; goals: number; assists: number };
-type AssistRankingRow = { id: number; name: string; assists: number; goals: number };
-type InvolvementRankingRow = { id: number; name: string; involvement: number };
+type ScorerRankingRow = { id: number; name: string; photoPath: string | null; goals: number; assists: number };
+type AssistRankingRow = { id: number; name: string; photoPath: string | null; assists: number; goals: number };
+type InvolvementRankingRow = { id: number; name: string; photoPath: string | null; involvement: number };
 
 const fetcher = async <T,>(url: string): Promise<T> => {
   const res = await fetch(url);
@@ -220,15 +221,15 @@ export function TeamDashboard({ initialTeams }: { initialTeams: Team[] }) {
   const topParticipation = topInvolvement[0] ?? null;
 
   const scorerRankingItems = useMemo<RankingModalItem[]>(
-    () => (topScorersQuery.data ?? []).map((row) => ({ id: row.id, name: row.name, value: row.goals })),
+    () => (topScorersQuery.data ?? []).map((row) => ({ id: row.id, name: row.name, photoPath: row.photoPath, value: row.goals })),
     [topScorersQuery.data]
   );
   const assistRankingItems = useMemo<RankingModalItem[]>(
-    () => (topAssistsQuery.data ?? []).map((row) => ({ id: row.id, name: row.name, value: row.assists })),
+    () => (topAssistsQuery.data ?? []).map((row) => ({ id: row.id, name: row.name, photoPath: row.photoPath, value: row.assists })),
     [topAssistsQuery.data]
   );
   const involvementRankingItems = useMemo<RankingModalItem[]>(
-    () => (topInvolvementQuery.data ?? []).map((row) => ({ id: row.id, name: row.name, value: row.involvement })),
+    () => (topInvolvementQuery.data ?? []).map((row) => ({ id: row.id, name: row.name, photoPath: row.photoPath, value: row.involvement })),
     [topInvolvementQuery.data]
   );
 
@@ -475,6 +476,7 @@ export function TeamDashboard({ initialTeams }: { initialTeams: Team[] }) {
               >
                 <CardHeader title="Reference player" />
                 <CardContent>
+                  {topScorer && <PlayerPhoto src={topScorer.photoPath} name={topScorer.name} className="mb-2 h-10 w-10" />}
                   <div className="line-clamp-2 text-sm font-semibold leading-snug text-white break-words whitespace-normal">
                     {topScorer?.name ?? "No data"}
                   </div>
@@ -506,6 +508,7 @@ export function TeamDashboard({ initialTeams }: { initialTeams: Team[] }) {
               >
                 <CardHeader title="Most involved" />
                 <CardContent>
+                  {topParticipation && <PlayerPhoto src={topParticipation.photoPath} name={topParticipation.name} className="mb-2 h-10 w-10" />}
                   <div className="line-clamp-2 text-sm font-semibold leading-snug text-white break-words whitespace-normal">
                     {topParticipation?.name ?? "No data"}
                   </div>

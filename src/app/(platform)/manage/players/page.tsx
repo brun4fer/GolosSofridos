@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { useEffect, useMemo, useState } from "react";
 import { useAppContext } from "@/components/ui/app-context";
 import { FileUpload } from "@/components/ui/file-upload";
+import { PlayerPhoto } from "@/components/player-photo";
 
 type Player = {
   id: number;
@@ -379,12 +380,15 @@ const teamLookup = useMemo(() => new Map(teams.map((t) => [t.id, t.name])), [tea
           {playersQuery.data?.length ? (
             paginatedPlayers.map((player) => (
               <div key={player.id} className="flex items-center justify-between rounded-lg border border-border/60 px-3 py-2 hover:border-primary/60">
-                <div className="flex flex-col">
+                <div className="flex min-w-0 items-center gap-3">
+                  <PlayerPhoto src={player.photoPath} name={player.name} className="h-10 w-10 shrink-0" />
+                  <div className="flex min-w-0 flex-col">
                   <span className="font-medium text-white">{player.name}</span>
                   <span className="text-xs text-muted-foreground">
                     {[player.primaryPosition, player.secondaryPosition, player.tertiaryPosition].filter(Boolean).join(" / ")} -{" "}
                     {teamLookup.get(player.teamId) ?? ""}
                   </span>
+                  </div>
                 </div>
                 <div className="flex items-center gap-2">
                   {player.dominantFoot && <Badge>{player.dominantFoot}</Badge>}

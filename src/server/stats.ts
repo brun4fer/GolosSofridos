@@ -28,7 +28,7 @@ function shouldHideFromActionChart(actionName: string) {
 
 export async function topScorers(teamId: number) {
   await requireOwnedTeam(teamId);
-  const result = await db.execute<{ id: number; name: string; goals: number; assists: number }>(sql`
+  const result = await db.execute<{ id: number; name: string; photoPath: string | null; goals: number; assists: number }>(sql`
     WITH goal_counts AS (
       SELECT scorer_id, COUNT(*)::int AS goals
       FROM ${goals}
@@ -43,6 +43,7 @@ export async function topScorers(teamId: number) {
     )
     SELECT p.id,
            p.name,
+           p.photo_path AS "photoPath",
            COALESCE(gc.goals, 0) AS goals,
            COALESCE(ac.assists, 0) AS assists
     FROM ${players} p
@@ -56,7 +57,7 @@ export async function topScorers(teamId: number) {
 
 export async function topAssists(teamId: number) {
   await requireOwnedTeam(teamId);
-  const result = await db.execute<{ id: number; name: string; assists: number; goals: number }>(sql`
+  const result = await db.execute<{ id: number; name: string; photoPath: string | null; assists: number; goals: number }>(sql`
     WITH goal_counts AS (
       SELECT scorer_id, COUNT(*)::int AS goals
       FROM ${goals}
@@ -71,6 +72,7 @@ export async function topAssists(teamId: number) {
     )
     SELECT p.id,
            p.name,
+           p.photo_path AS "photoPath",
            COALESCE(ac.assists, 0) AS assists,
            COALESCE(gc.goals, 0) AS goals
     FROM ${players} p
@@ -84,7 +86,7 @@ export async function topAssists(teamId: number) {
 
 export async function mostInvolved(teamId: number) {
   await requireOwnedTeam(teamId);
-  const result = await db.execute<{ id: number; name: string; involvement: number }>(sql`
+  const result = await db.execute<{ id: number; name: string; photoPath: string | null; involvement: number }>(sql`
     WITH goal_counts AS (
       SELECT scorer_id, COUNT(*)::int AS goals
       FROM ${goals}
@@ -103,10 +105,11 @@ export async function mostInvolved(teamId: number) {
       WHERE role != 'assist'
       GROUP BY player_id
     )
-    SELECT ranked.id, ranked.name, ranked.involvement
+    SELECT ranked.id, ranked.name, ranked."photoPath", ranked.involvement
     FROM (
       SELECT p.id,
              p.name,
+             p.photo_path AS "photoPath",
              GREATEST(COALESCE(ic.involvements, 0), COALESCE(gc.goals, 0)) AS involvement
       FROM ${players} p
       LEFT JOIN goal_counts gc ON gc.scorer_id = p.id

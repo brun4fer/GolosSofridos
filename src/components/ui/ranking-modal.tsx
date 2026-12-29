@@ -3,10 +3,12 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PlayerPhoto } from "@/components/player-photo";
 
 export type RankingModalItem = {
   id: number | string;
   name: string;
+  photoPath?: string | null;
   value: number;
 };
 
@@ -63,6 +65,7 @@ export function RankingModal({
                   >
                     <div className="flex min-w-0 flex-1 items-start gap-3">
                       <span className="w-8 shrink-0 text-center text-xs font-semibold text-emerald-200">#{idx + 1}</span>
+                      {entry.photoPath && <PlayerPhoto src={entry.photoPath} name={entry.name} className="h-9 w-9 shrink-0" />}
                       <span className="line-clamp-2 min-w-0 text-sm font-medium leading-snug text-white break-words whitespace-normal">
                         {entry.name}
                       </span>

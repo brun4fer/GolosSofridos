@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 
 import { ArrowLeft } from "lucide-react";
 
-import Image from "next/image";
+import { PlayerPhoto } from "@/components/player-photo";
 import { GoalDeleteButton } from "./goal-delete-button";
 import { formatMatchDate, getFixtureLabel, getGoalContextLine, getGoalHeading } from "@/lib/match-context";
 
@@ -222,7 +222,7 @@ export default async function GoalDetail({
 
                       {inv.photoPath ? (
 
-                        <Image src={inv.photoPath} alt={inv.playerName ?? String(inv.playerId)} width={28} height={28} className="h-7 w-7 rounded-full object-cover" />
+                        <PlayerPhoto src={inv.photoPath} name={inv.playerName ?? String(inv.playerId)} className="h-7 w-7" />
 
                       ) : (
 

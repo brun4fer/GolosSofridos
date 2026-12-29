@@ -724,14 +724,14 @@ export async function getRadiography(teamId: number, filters?: RadiographyFilter
     assistZones: normalizePoints(assistRows.rows),
     shotZones: normalizePoints(shotRows.rows),
     finishZones: normalizePoints(finishRows.rows),
-    topScorers: scorerRows.rows.map((r) => ({ ...r, photoPath: onlyLocal(r.photoPath) })),
-    topAssists: assistTopRows.rows.map((r) => ({ ...r, photoPath: onlyLocal(r.photoPath) })),
-    topParticipation: participationRows.rows.map((r) => ({ ...r, photoPath: onlyLocal(r.photoPath) })),
+    topScorers: scorerRows.rows,
+    topAssists: assistTopRows.rows,
+    topParticipation: participationRows.rows,
     referencePlayers: referencePlayersRows.rows.map((r) => ({
       id: r.id,
       name: r.name,
       references: r.referenceCount,
-      photoPath: onlyLocal(r.photoPath)
+      photoPath: r.photoPath || null
     })),
     goalkeeperOutlets: goalkeeperOutletRows.rows,
     cornerProfiles: cornerProfileRows.rows,

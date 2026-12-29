@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { PlayerPhoto } from "@/components/player-photo";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { RankingModal, type RankingModalItem } from "@/components/ui/ranking-modal";
@@ -276,14 +277,7 @@ function TopPlayersCard({
                 <div className="flex min-w-0 flex-1 items-start gap-3">
                   <span className="w-6 shrink-0 text-center text-xs text-muted-foreground">{idx + 1}º</span>
                   <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full bg-slate-800">
-                    <Image
-                      src={resolveImageSrc(row.photoPath)}
-                      alt={row.name}
-                      fill
-                      sizes="40px"
-                      className="object-cover"
-                      priority={idx === 0}
-                    />
+                    <PlayerPhoto src={row.photoPath} name={row.name} className="h-full w-full" />
                   </div>
                   <span className="line-clamp-2 min-w-0 text-sm font-medium leading-snug text-white break-words whitespace-normal">
                     {row.name}
@@ -306,11 +300,15 @@ function TopMetricCard({
   title,
   value,
   subtitle,
+  photoPath,
+  playerName,
   onClick
 }: {
   title: string;
   value: string;
   subtitle: string;
+  photoPath?: string | null;
+  playerName?: string;
   onClick?: () => void;
 }) {
   return (
@@ -335,6 +333,7 @@ function TopMetricCard({
     >
       <CardHeader title={title} />
       <CardContent className="space-y-1">
+        {playerName && <PlayerPhoto src={photoPath} name={playerName} className="mb-2 h-10 w-10" />}
         <div className="text-xl font-semibold text-white">{value}</div>
         <div className="text-xs text-muted-foreground">{subtitle}</div>
       </CardContent>
@@ -359,14 +358,7 @@ function ReferencePlayersCard({ rows }: { rows: PlayerRow[] }) {
                 <span className="w-6 shrink-0 text-center text-xs text-muted-foreground">{idx + 1}º</span>
                 <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border border-white/70 bg-white">
                   {row.photoPath ? (
-                    <Image
-                      src={resolveImageSrc(row.photoPath)}
-                      alt={row.name}
-                      fill
-                      sizes="40px"
-                      className="object-cover"
-                      priority={idx === 0}
-                    />
+                    <PlayerPhoto src={row.photoPath} name={row.name} className="h-full w-full" />
                   ) : (
                     <div className="h-full w-full rounded-full bg-white" />
                   )}
@@ -899,16 +891,16 @@ export default function RadiographyPanel({
   const bestAssist = radiography?.topAssists[0];
   const bestParticipation = radiography?.topParticipation[0];
   const scorerRankingItems = useMemo<RankingModalItem[]>(
-    () => (radiography?.topScorers ?? []).map((row) => ({ id: row.id, name: row.name, value: row.goals ?? 0 })),
+    () => (radiography?.topScorers ?? []).map((row) => ({ id: row.id, name: row.name, photoPath: row.photoPath, value: row.goals ?? 0 })),
     [radiography?.topScorers]
   );
   const assistRankingItems = useMemo<RankingModalItem[]>(
-    () => (radiography?.topAssists ?? []).map((row) => ({ id: row.id, name: row.name, value: row.assists ?? 0 })),
+    () => (radiography?.topAssists ?? []).map((row) => ({ id: row.id, name: row.name, photoPath: row.photoPath, value: row.assists ?? 0 })),
     [radiography?.topAssists]
   );
   const participationRankingItems = useMemo<RankingModalItem[]>(
     () =>
-      (radiography?.topParticipation ?? []).map((row) => ({ id: row.id, name: row.name, value: row.involvement ?? 0 })),
+      (radiography?.topParticipation ?? []).map((row) => ({ id: row.id, name: row.name, photoPath: row.photoPath, value: row.involvement ?? 0 })),
     [radiography?.topParticipation]
   );
   const openRankingModal = (
@@ -1077,6 +1069,7 @@ export default function RadiographyPanel({
               />
               <TopMetricCard
                 title="Jogador referência"
+                photoPath={bestScorer?.photoPath} playerName={bestScorer?.name}
                 value={bestScorer?.name ?? "—"}
                 subtitle={`${bestScorer?.goals ?? 0} golos sofridos`}
                 onClick={() => openRankingModal("Jogador referência", scorerRankingItems, "golo sofrido", "golos sofridos")}
@@ -1088,6 +1081,7 @@ export default function RadiographyPanel({
               />
               <TopMetricCard
                 title="Mais envolvidos"
+                photoPath={bestParticipation?.photoPath} playerName={bestParticipation?.name}
                 value={bestParticipation?.name ?? "—"}
                 subtitle={`${bestParticipation?.involvement ?? 0} envolvimentos`}
                 onClick={() =>
